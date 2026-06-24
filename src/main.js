@@ -3,6 +3,33 @@ import { generateMemeVariants } from './generator.js'
 
 const appElement = document.querySelector('#app')
 
+function escapeHtml(value) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+function splitVariantText(variantText) {
+  const words = variantText.trim().split(/\s+/)
+
+  if (words.length <= 1) {
+    return {
+      topText: variantText.trim(),
+      bottomText: ''
+    }
+  }
+
+  const splitIndex = Math.ceil(words.length / 2)
+
+  return {
+    topText: words.slice(0, splitIndex).join(' '),
+    bottomText: words.slice(splitIndex).join(' ')
+  }
+}
+
 function renderInputView(defaultValue = '') {
   appElement.innerHTML = `
   <main class="home">
@@ -41,12 +68,59 @@ function renderInputView(defaultValue = '') {
 }
 
 function createVariantCardMarkup(variant) {
+  const escapedTone = escapeHtml(variant.tone)
+  const escapedText = escapeHtml(variant.text)
+
   return `
-    <article class="variant-card">
-      <h2>${variant.tone}</h2>
-      <p>${variant.text}</p>
-    </article>
+    <button type="button" class="variant-card" data-tone="${variant.tone}" data-text="${encodeURIComponent(variant.text)}">
+      <h2>${escapedTone}</h2>
+      <p>${escapedText}</p>
+    </button>
   `
+}
+
+function renderEditorView(selectedVariant, variants) {
+  const { topText, bottomText } = splitVariantText(selectedVariant.text)
+  const escapedTone = escapeHtml(selectedVariant.tone)
+  const escapedTopText = escapeHtml(topText)
+  const escapedBottomText = escapeHtml(bottomText)
+
+  appElement.innerHTML = `
+  <main class="home">
+    <header class="hero">
+      <h1>memIA</h1>
+      <p>Modifie ton texte avant la mise en forme.</p>
+    </header>
+
+    <p class="editor-tone">Ton choisi : ${escapedTone}</p>
+
+    <div class="input-group">
+      <label for="topTextInput">Texte du haut</label>
+      <textarea id="topTextInput" name="topTextInput" rows="3">${escapedTopText}</textarea>
+    </div>
+
+    <div class="input-group">
+      <label for="bottomTextInput">Texte du bas</label>
+      <textarea id="bottomTextInput" name="bottomTextInput" rows="3">${escapedBottomText}</textarea>
+    </div>
+
+    <div class="actions-row">
+      <button id="backToVariantsButton" type="button" class="secondary-button">Retour aux variantes</button>
+      <button id="restartButton" type="button" class="secondary-button">Nouvelle situation</button>
+    </div>
+  </main>
+  `
+
+  const backToVariantsButton = document.querySelector('#backToVariantsButton')
+  const restartButton = document.querySelector('#restartButton')
+
+  backToVariantsButton.addEventListener('click', () => {
+    renderVariantsView(variants)
+  })
+
+  restartButton.addEventListener('click', () => {
+    renderInputView()
+  })
 }
 
 function renderVariantsView(variants) {
@@ -68,9 +142,19 @@ function renderVariantsView(variants) {
   `
 
   const backButton = document.querySelector('#backButton')
+  const variantCards = document.querySelectorAll('.variant-card')
 
   backButton.addEventListener('click', () => {
     renderInputView()
+  })
+
+  variantCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const tone = card.dataset.tone
+      const text = decodeURIComponent(card.dataset.text)
+
+      renderEditorView({ tone, text }, variants)
+    })
   })
 }
 

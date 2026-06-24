@@ -113,10 +113,24 @@ body {
 }
 
 .variant-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px;
   background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.variant-card:hover {
+  border-color: var(--primary);
+}
+
+.variant-card:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .variant-card h2 {
@@ -149,6 +163,17 @@ body {
 .secondary-button:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
+}
+
+.editor-tone {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.actions-row {
+  display: grid;
+  gap: 10px;
 }
 
 @media (min-width: 768px) {

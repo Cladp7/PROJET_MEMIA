@@ -267,41 +267,250 @@ feat: implement MUST 1 home input screen and remove Vite demo scaffolding
 
 **Prompt envoyé :**
 
->
+> Implémente MUST 2 : la génération des 3 variantes de meme.
+
+Quand l'utilisateur a saisi sa situation et clique sur "Génère mes memes" :
+
+- prends le texte saisi
+- génère 3 variantes de meme à partir de ce texte, via une logique JavaScript
+  côté client avec des données préparées (PAS d'appel API, tout en local)
+- les 3 variantes correspondent à 3 tons : absurde, ironique, relatable
+- affiche les 3 variantes à l'écran (par exemple 3 cartes), à la place du
+  formulaire de saisie
+- prévois un moyen de revenir en arrière pour saisir une nouvelle situation
+
+Pour cette étape, garde l'affichage simple : une carte par variante avec son
+texte. Le style distinctif de chaque ton viendra dans une étape suivante.
+
+Mets la logique de génération dans un fichier séparé (par exemple src/generator.js
+ou src/utils/), pas dans main.js, pour garder le code propre.
+
+Reste en vanilla JS/HTML/CSS, mobile-first. Code en anglais, textes affichés en
+français. Ne va pas plus loin que cette fonctionnalité.
 
 **Résultat de l'IA :**
 
+Je vais implémenter MUST 2 de bout en bout : ajouter un module de génération local séparé, brancher le clic pour produire 3 variantes (absurde/ironique/relatable), remplacer le formulaire par 3 cartes + un bouton de retour, puis valider le build. Je commence par relire l’état actuel des fichiers pour patcher proprement.
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/style.css)
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src)
+
+Je vais maintenant créer le module de génération local séparé et refactorer le rendu dans l’interface pour basculer du formulaire vers 3 cartes + retour arrière, puis ajuster le CSS minimal pour ces deux vues.
+
+Created [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/generator.js)
+
+Generating patch (108 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Generating patch (52 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/style.css)
+
+Le coeur de MUST 2 est en place (module séparé + bascule formulaire/3 cartes + retour). Je lance maintenant un build et je contrôle rapidement les fichiers finaux pour vérifier qu’on reste bien dans le périmètre demandé.
+
+Ran terminal command: npm run build
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/generator.js)
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/style.css)
+
+MUST 2 est implémenté, en respectant le périmètre demandé (vanilla JS, logique locale, affichage simple, mobile-first).
+
+Modifications principales :
+
+- Logique de génération déplacée dans un fichier séparé : generator.js
+- Au clic sur le bouton, le texte saisi est transformé en 3 variantes locales (absurde, ironique, relatable), puis affiché sous forme de 3 cartes à la place du formulaire : main.js
+- Ajout d’un bouton de retour pour revenir à la saisie d’une nouvelle situation : main.js
+- Styles simples ajoutés pour la liste de variantes et le bouton retour, sans style ton-par-ton avancé : style.css
+
+Comportement livré :
+
+1. L’utilisateur saisit une situation.
+2. Clic sur Genere mes memes.
+3. Trois cartes s’affichent (absurde, ironique, relatable).
+4. Le formulaire disparaît.
+5. Clic sur Nouvelle situation pour revenir à l’écran de saisie.
+
+Validation :
+
+- Build vérifié avec succès via npm run build (dist généré, aucune erreur).
+
+Suggestion de commit :
+
+- feat: implement MUST 2 local meme variant generation with 3 tones and back navigation
+
 **Itérations / corrections :**
+
+Il y a un bug dans generator.js : la variante "absurde" ajoute "Quand" devant le
+texte de l'utilisateur, alors que les variantes "ironique" et "relatable" utilisent
+le texte tel quel. Résultat : si l'utilisateur tape une phrase commençant déjà par
+"Quand", on obtient "Quand Quand...".
+
+Corrige la logique pour que les 3 modèles traitent le texte d'entrée de façon
+cohérente, sans jamais produire de doublon. Vérifie le comportement avec une entrée
+qui commence par "Quand" ET une entrée qui ne commence pas par "Quand".
+
+Ne modifie que generator.js. Ne touche pas à l'affichage ni aux autres fonctionnalités.
+
+Je vais corriger uniquement la logique dans generator.js pour uniformiser le traitement des 3 tons et éviter tout doublon de type “Quand Quand…”, puis je validerai avec deux tests ciblés via terminal (entrée avec et sans “Quand”).
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/generator.js)
+
+Generating patch (11 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/generator.js)
+
+```
+
+```
+
+Je lance maintenant deux vérifications ciblées en terminal (avec “Quand …” puis sans “Quand …”) en important directement la fonction, pour confirmer qu’aucun doublon n’apparaît.
+
+Ran terminal command: node --input-type=module -e "import { generateMemeVariants } from './src/generator.js'; const inputs = ['Quand mon pote dit j'arrive dans 5 min', 'Mon pote dit j'arrive dans 5 min']; for (const input of inputs) { console.log('INPUT:', input); const variants = generateMemeVariants(input); for (const variant of variants) { console.log('-', variant.tone + ':', variant.text); } console.log(''); }"
+
+Bug corrigé en modifiant uniquement generator.js, comme demandé.
+
+Ce que j’ai changé :
+
+- Dans les templates `absurde`, j’ai retiré le préfixe fixe `"Quand "` du modèle concerné.
+- Le template devient `"{situation}, l'univers ouvre un speedrun du chaos."`
+- Résultat : les 3 tons injectent maintenant le texte utilisateur de façon cohérente, sans ajout automatique spécifique à un seul ton.
+
+Vérification effectuée :
+
+1. Entrée commençant par `"Quand"` :
+
+- Plus de doublon `"Quand Quand..."`.
+- Exemple obtenu : `Quand mon pote dit j'arrive dans 5 min... et un pigeon devient manager de la situation.`
+
+2. Entrée ne commençant pas par `"Quand"` :
+
+- Le texte est repris tel quel.
+- Exemple obtenu : `Mon pote dit j'arrive dans 5 min... et un pigeon devient manager de la situation.`
+
+Aucune autre fonctionnalité ni affichage n’a été modifié.
 
 **Ce qui a fonctionné / ce qui n'a pas marché :**
 
+Ce qui a marché : module séparé generator.js, bascule formulaire → 3 cartes, bouton retour
+Ce qui n'a pas marché : bug du « Quand » en double, repéré en testant — un seul ton traitait le texte différemment
+
 **Commit :** ``
 
----
+feat: implement MUST 2 local meme variant generation with 3 tones and back navigation
 
 ## MUST 3 — Affichage des 3 tons (absurde / ironique / relatable)
 
 **Prompt envoyé :**
 
->
+Aucun prompt dédié. MUST 3 (affichage et distinction des 3 tons) a été réalisé en même temps que MUST 2 : l'agent a affiché les 3 variantes avec leurs étiquettes « Absurde / Ironique / Relatable » dès la génération.
 
 **Résultat de l'IA :**
 
+Les 3 tons sont nommés et présentés dans 3 cartes distinctes. La distinction est textuelle (le label + un contenu différent par ton), mais pas encore visuelle (les 3 cartes ont le même style).
+
 **Itérations / corrections :**
+
+J'ai considéré MUST 3 comme couvert par MUST 2 et choisi de ne pas ajouter de prompt supplémentaire, pour ne pas disperser les efforts.
 
 **Ce qui a fonctionné / ce qui n'a pas marché :**
 
+La fonctionnalité de fond était déjà couverte par MUST 2, ce qui montre qu'une bonne implémentation peut en recouvrir une autre.
+
 **Commit :** ``
 
----
+Pas de commit spécifique (couvert par le commit MUST 2)
 
 ## MUST 4 — Modification du texte du meme (haut / bas)
 
 **Prompt envoyé :**
 
->
+> Implémente MUST 4 : la modification du texte du meme.
+
+Actuellement, l'utilisateur voit 3 variantes mais ne peut pas les modifier.
+Ajoute la possibilité, après avoir choisi une variante, de modifier son texte :
+
+- l'utilisateur sélectionne une des 3 variantes (par exemple en cliquant sur sa carte)
+- il accède alors à un éditeur où il peut modifier le texte du meme
+- prévois un texte du HAUT et un texte du BAS (convention classique du meme),
+  pré-remplis à partir de la variante choisie
+- l'utilisateur peut revenir aux 3 variantes ou recommencer une nouvelle situation
+
+Pour cette étape, concentre-toi uniquement sur l'édition du texte. La composition
+visuelle du meme (texte sur image) et l'export viendront dans une étape suivante.
+
+Garde la logique d'affichage propre. Reste en vanilla JS/HTML/CSS, mobile-first.
+Code en anglais, textes affichés en français. Ne va pas plus loin que cette fonctionnalité.
 
 **Résultat de l'IA :**
+
+Je vais ajouter un flux en 3 étapes propre (variantes → éditeur → retours) sans toucher à la génération d’image/export : d’abord je relis l’état actuel puis je branche la sélection d’une carte et l’éditeur haut/bas avec navigation.
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/style.css)
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/generator.js)
+
+Je vais modifier uniquement l’écran et le flux dans main.js/style.css : clic sur une carte pour ouvrir un éditeur texte haut/bas prérempli, avec deux actions de navigation (retour variantes, nouvelle situation). Ensuite je valide avec un build.
+
+Generating patch (109 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Generating patch (40 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/style.css)
+
+```
+
+```
+
+```
+
+```
+
+Je fais une petite sécurisation de rendu dans le même fichier pour éviter qu’un texte utilisateur casse le HTML de l’éditeur (sans changer la fonctionnalité), puis je lance la validation build.
+
+Generating patch (43 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+```
+
+```
+
+Ran terminal command: npm run build
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Checked [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js), [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/style.css), no problems found
+
+MUST 4 est implémenté, en restant dans le périmètre demandé (édition texte uniquement, pas de composition visuelle ni export).
+
+Ce qui a été ajouté :
+
+- Sélection d’une variante par clic sur sa carte dans main.js.
+- Ouverture d’un éditeur après sélection avec :
+  - champ Texte du haut
+  - champ Texte du bas
+  - préremplissage basé sur la variante choisie (découpe automatique du texte en 2 parties) dans main.js et main.js.
+- Navigation depuis l’éditeur :
+  - Retour aux variantes dans main.js
+  - Nouvelle situation dans main.js
+- Styles simples mobile-first pour cartes cliquables et zone d’actions dans style.css et style.css.
+
+Points importants respectés :
+
+- Logique d’affichage gardée propre avec vues séparées :
+  - saisie
+  - variantes
+  - éditeur
+- Code en anglais, textes affichés en français.
+- Aucune fonctionnalité hors scope ajoutée.
+
+Validation :
+
+- Build OK avec npm run build.
+- Vérification erreurs éditeur : aucune erreur dans main.js et style.css.
+
+Suggestion de commit :
+
+1. feat: implement MUST 4 meme text editor with top/bottom fields and view navigation
 
 **Itérations / corrections :**
 

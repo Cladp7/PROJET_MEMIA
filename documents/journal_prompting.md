@@ -211,14 +211,57 @@ Suggestion de commit :
 - feat: implement MUST 1 home input screen and remove Vite demo scaffolding
 
 **Itérations / corrections :**
-_(prompts de suivi s'il a fallu corriger quelque chose)_
+
+Petite correction sur MUST 1 : l'interface visible par l'utilisateur doit être
+en français, car memIA s'adresse à un public francophone.
+
+Traduis en français tous les textes affichés à l'écran : le sous-titre, le label
+du champ, le placeholder d'exemple, et le texte du bouton. Garde un ton décontracté
+adapté aux 15-25 ans.
+
+IMPORTANT : ne change que les chaînes de texte affichées. Le code (noms de variables,
+commentaires) reste en anglais. Ne modifie aucune autre fonctionnalité.
+
+Je vais faire une modification ciblée uniquement dans les chaînes visibles de l’interface MUST 1, sans toucher à la logique ni aux noms de variables. Je vérifie d’abord le fichier pour patcher précisément.
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+Generating patch (27 lines) in [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+La traduction ciblée est faite uniquement sur les textes affichés. Je fais une vérification rapide du fichier pour confirmer qu’aucune logique n’a changé.
+
+Read [](file:///c%3A/WEB_DESIGN_UX-UI/Projet_IA/PROJET_MEMIA/src/main.js)
+
+C’est corrigé en respectant ta contrainte stricte : uniquement les chaînes visibles ont été traduites en français, sans toucher à la logique ni aux noms de variables dans main.js.
+
+Textes modifiés :
+
+- Sous-titre
+- Label du champ
+- Placeholder d’exemple
+- Texte du bouton
+
+Aucune autre fonctionnalité n’a été modifiée.
 
 **Ce qui a fonctionné / ce qui n'a pas marché :**
-_(ton retour honnête)_
+
+Ce qui a fonctionné :
+
+L'agent a bien respecté le périmètre demandé : il s'est arrêté à MUST 1 sans déborder sur la génération des memes, comme demandé dans les instructions.
+Il a nettoyé tout seul la démo de Vite (counter, logos, CSS de starter) avant de construire, sans que j'aie à le lui demander en détail.
+Il a lancé un npm run build de lui-même pour vérifier que tout compilait — bonne initiative.
+Le résultat visuel était directement propre et utilisable (carte centrée, champ, bouton).
+
+Ce qui n'a pas fonctionné / ce que j'ai dû corriger :
+
+L'interface était générée en anglais alors que memIA s'adresse à un public francophone. J'ai dû relancer un prompt pour traduire les textes visibles, en précisant bien que seul le texte affiché devait changer (pas le code).
+Même après traduction, les accents manquaient (« Genere », « idees » au lieu de « Génère », « idées »). À corriger plus tard.
 
 **Commit :** `_(message de commit)_`
 
----
+Initial commit: Vite vanilla project setup
+
+feat: implement MUST 1 home input screen and remove Vite demo scaffolding
 
 ## MUST 2 — Génération de 3 variantes (données préparées)
 
